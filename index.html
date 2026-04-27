@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyEarn - Invest & Earn Daily</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#f0f4f0;min-height:100vh;display:flex;justify-content:center}
+.app{max-width:480px;width:100%;background:#fff;min-height:100vh;position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+.topbar{background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.topbar h2{font-size:17px;font-weight:600;flex:1}
+.topbar .back{cursor:pointer;font-size:20px;line-height:1}
+.topbar .logout-btn{font-size:12px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:5px 12px;border-radius:20px;cursor:pointer}
+.body{flex:1;overflow-y:auto;padding:20px;background:#f7faf8}
+.logo-section{background:linear-gradient(135deg,#1a6b3c,#2d9e5f);padding:60px 20px 50px;text-align:center;color:#fff;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.logo-icon{width:80px;height:80px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:36px}
+.logo-section h1{font-size:30px;font-weight:700;letter-spacing:2px}
+.logo-section p{font-size:14px;opacity:.8;margin-top:8px}
+.welcome-actions{padding:28px 20px}
+.form-card{background:#fff;border-radius:16px;border:1px solid #e0ece5;padding:24px}
+.form-group{margin-bottom:18px}
+.form-group label{font-size:13px;color:#555;margin-bottom:6px;display:block;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:1px solid #d0ddd5;border-radius:10px;font-size:14px;background:#fff;color:#222;font-family:inherit;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:#1a6b3c}
+.form-group textarea{resize:none;height:80px}
+.btn{width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-green{background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff}
+.btn-green:hover{opacity:.9;transform:translateY(-1px)}
+.btn-outline{background:#fff;border:1px solid #d0ddd5;color:#333}
+.btn-outline:hover{background:#f5f5f5}
+.btn-red{background:#c0392b;color:#fff}
+.btn-sm{padding:7px 16px;font-size:12px;width:auto;border-radius:20px}
+.link-btn{background:none;border:none;color:#1a6b3c;font-size:13px;cursor:pointer;font-weight:600}
+.tab-bar{display:flex;border-bottom:1px solid #e0ece5;background:#fff;flex-shrink:0}
+.tab{flex:1;padding:13px 4px;text-align:center;font-size:12px;cursor:pointer;color:#888;border-bottom:2px solid transparent;font-weight:500;transition:all .2s}
+.tab.active{color:#1a6b3c;border-bottom-color:#1a6b3c;font-weight:700}
+.balance-card{background:linear-gradient(135deg,#1a6b3c,#2d9e5f);color:#fff;border-radius:16px;padding:24px;margin-bottom:20px;text-align:center}
+.balance-card .label{font-size:12px;opacity:.8;margin-bottom:6px;letter-spacing:.5px}
+.balance-card .amount{font-size:36px;font-weight:700}
+.balance-card .sub{font-size:12px;opacity:.7;margin-top:6px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #e0ece5;padding:16px;text-align:center}
+.stat-card .s-label{font-size:11px;color:#888;margin-bottom:6px;font-weight:500}
+.stat-card .s-value{font-size:20px;font-weight:700;color:#222}
+.stat-card .s-value.green{color:#1a6b3c}
+.stat-card .s-value.orange{color:#e67e22}
+.info-box{background:#fff;border-radius:12px;border:1px solid #e0ece5;padding:16px;margin-bottom:16px}
+.info-box .ib-title{font-size:13px;font-weight:700;margin-bottom:10px;color:#222;display:flex;align-items:center;gap:6px}
+.info-box .row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #f0f4f0}
+.info-box .row:last-child{border-bottom:none}
+.info-box .row .key{color:#777}
+.info-box .row .val{font-weight:600;color:#222}
+.info-box .row .val.green{color:#1a6b3c}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-pending{background:#fff3cd;color:#856404}
+.badge-success{background:#d4edda;color:#155724}
+.badge-rejected{background:#f8d7da;color:#721c24}
+.badge-active{background:#d4edda;color:#155724}
+.badge-inactive{background:#f5f5f5;color:#666}
+.badge-waiting{background:#cce5ff;color:#004085}
+.txn-item{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #f0f4f0}
+.txn-item:last-child{border-bottom:none}
+.txn-left .txn-type{font-size:13px;font-weight:600;color:#222}
+.txn-left .txn-date{font-size:11px;color:#999;margin-top:3px}
+.txn-right{text-align:right}
+.txn-right .txn-amount{font-size:14px;font-weight:700}
+.txn-right .txn-amount.credit{color:#1a6b3c}
+.txn-right .txn-amount.debit{color:#c0392b}
+.notice{background:#d4edda;border:1px solid #c3e6cb;border-radius:10px;padding:13px;font-size:13px;color:#155724;margin-bottom:16px;line-height:1.5}
+.warning{background:#fff3cd;border:1px solid #ffeeba;border-radius:10px;padding:13px;font-size:13px;color:#856404;margin-bottom:16px;line-height:1.5}
+.error-box{background:#f8d7da;border:1px solid #f5c6cb;border-radius:10px;padding:13px;font-size:13px;color:#721c24;margin-bottom:16px;display:none}
+.section-title{font-size:14px;font-weight:700;color:#333;margin-bottom:12px}
+.deposit-tier{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#fff;border-radius:10px;margin-bottom:8px;border:1.5px solid #e0ece5;cursor:pointer;transition:all .2s}
+.deposit-tier:hover{border-color:#2d9e5f;background:#f0faf5}
+.tier-left .tier-amount{font-size:14px;font-weight:700;color:#222}
+.tier-left .tier-days{font-size:11px;color:#888;margin-top:2px}
+.tier-right .tier-rate{font-size:13px;color:#1a6b3c;font-weight:700}
+.tier-right .tier-total{font-size:11px;color:#888;margin-top:2px}
+.img-preview{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:10px;display:none}
+.file-upload-area{border:2px dashed #b8d4c0;border-radius:10px;padding:24px;text-align:center;cursor:pointer;color:#888;font-size:13px;margin-top:8px;transition:all .2s;background:#f7faf8}
+.file-upload-area:hover{background:#e8f5ee;border-color:#1a6b3c}
+.file-upload-area .upload-icon{font-size:28px;margin-bottom:8px}
+.admin-topbar{background:linear-gradient(135deg,#1a3560,#2a5298);color:#fff;padding:16px 20px;flex-shrink:0}
+.admin-topbar .atop-row{display:flex;justify-content:space-between;align-items:center}
+.admin-topbar h2{font-size:17px;font-weight:600}
+.admin-topbar p{font-size:12px;opacity:.75;margin-top:3px}
+.admin-topbar .logout-btn{font-size:12px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.4);color:#fff;padding:5px 12px;border-radius:20px;cursor:pointer}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.admin-stat{background:#fff;border-radius:12px;border:1px solid #e0ece5;padding:14px;text-align:center}
+.admin-stat .as-label{font-size:11px;color:#888;margin-bottom:4px;font-weight:500}
+.admin-stat .as-value{font-size:22px;font-weight:700;color:#1a3560}
+.user-card{background:#fff;border:1px solid #e0ece5;border-radius:12px;padding:14px;margin-bottom:10px}
+.user-card .uc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.user-card .uc-name{font-size:14px;font-weight:700;color:#222}
+.user-card .uc-phone{font-size:12px;color:#888;margin-top:2px}
+.user-card .uc-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.user-card .uc-actions button{padding:7px 14px;font-size:12px;border-radius:20px;cursor:pointer;border:1px solid;font-weight:600}
+.req-card{background:#fff;border:1px solid #e0ece5;border-radius:12px;padding:14px;margin-bottom:10px}
+.req-card .req-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.req-card .req-user{font-size:14px;font-weight:700;color:#222}
+.req-card .req-phone{font-size:12px;color:#888;margin-top:2px}
+.req-card .req-amount{font-size:18px;font-weight:700;color:#1a6b3c}
+.req-card .req-info{font-size:12px;color:#777;line-height:1.6;margin-bottom:8px}
+.req-card .req-actions{display:flex;gap:8px;margin-top:8px}
+.req-card .req-actions button{flex:1;padding:9px;font-size:12px;border-radius:8px;cursor:pointer;border:none;font-weight:700}
+.approve-btn{background:#1a6b3c;color:#fff}
+.reject-btn{background:#c0392b;color:#fff}
+.screenshot-thumb{width:70px;height:55px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #e0ece5}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:90%;max-width:380px;max-height:85vh;overflow-y:auto}
+.modal img{width:100%;border-radius:10px;max-height:400px;object-fit:contain}
+.empty-state{text-align:center;padding:40px 20px;color:#aaa}
+.empty-state .ei{font-size:40px;margin-bottom:12px}
+.empty-state p{font-size:14px}
+.contact-box{background:#fff;border-radius:12px;border:1px solid #e0ece5;padding:16px;margin-bottom:12px}
+.contact-box .cb-title{font-size:12px;font-weight:700;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.contact-box .cb-num{font-size:22px;font-weight:700;color:#1a6b3c;margin-bottom:4px}
+.contact-box .cb-label{font-size:12px;color:#888}
+.progress-bar-bg{background:#e0ece5;border-radius:10px;height:8px;margin:8px 0}
+.progress-bar-fill{background:linear-gradient(90deg,#1a6b3c,#2d9e5f);border-radius:10px;height:8px;transition:width .5s}
+</style>
+
+<div class="app" id="app">
+
+<!-- WELCOME SCREEN -->
+<div class="screen active" id="screen-welcome">
+  <div class="logo-section">
+    <div class="logo-icon">💰</div>
+    <h1>DailyEarn</h1>
+    <p>Deposit & Earn Daily Profit</p>
+    <div style="margin-top:24px;font-size:13px;opacity:.7;line-height:1.8">
+      ✅ Deposit via EasyPaisa / JazzCash<br>
+      ✅ Daily profit credited automatically<br>
+      ✅ Withdraw anytime after activation
+    </div>
+  </div>
+  <div class="welcome-actions">
+    <button class="btn btn-green" style="margin-bottom:12px" onclick="showScreen('screen-login')">Sign In</button>
+    <button class="btn btn-outline" style="margin-bottom:20px" onclick="showScreen('screen-signup')">Create Account</button>
+    <div style="text-align:center">
+      <button class="link-btn" onclick="showScreen('screen-admin-login')" style="font-size:12px;color:#888">Admin Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNUP SCREEN -->
+<div class="screen" id="screen-signup">
+  <div class="topbar"><span class="back" onclick="showScreen('screen-welcome')">←</span><h2>Create Account</h2></div>
+  <div class="body">
+    <div id="signup-error" class="error-box"></div>
+    <div class="form-card">
+      <div class="form-group"><label>Full Name</label><input type="text" id="signup-name" placeholder="Your full name"></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="signup-phone" placeholder="03001234567"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="signup-pass" placeholder="Create a password"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="signup-pass2" placeholder="Repeat password"></div>
+      <button class="btn btn-green" onclick="doSignup()">Create Account</button>
+      <p style="text-align:center;margin-top:14px;font-size:13px;color:#888">Already have an account? <button class="link-btn" onclick="showScreen('screen-login')">Sign In</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div class="screen" id="screen-login">
+  <div class="topbar"><span class="back" onclick="showScreen('screen-welcome')">←</span><h2>Sign In</h2></div>
+  <div class="body">
+    <div id="login-error" class="error-box"></div>
+    <div class="form-card">
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="login-phone" placeholder="03001234567"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pass" placeholder="Your password"></div>
+      <button class="btn btn-green" onclick="doLogin()">Sign In</button>
+      <p style="text-align:center;margin-top:14px;font-size:13px;color:#888">No account? <button class="link-btn" onclick="showScreen('screen-signup')">Sign Up</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div class="screen" id="screen-dashboard">
+  <div class="topbar">
+    <span style="font-size:24px">💰</span>
+    <h2 id="dash-name">My Account</h2>
+    <button class="logout-btn" onclick="doLogout()">Logout</button>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" data-tab="home" onclick="switchTab('home')">🏠 Home</div>
+    <div class="tab" data-tab="deposit" onclick="switchTab('deposit')">💳 Deposit</div>
+    <div class="tab" data-tab="withdraw" onclick="switchTab('withdraw')">💸 Withdraw</div>
+    <div class="tab" data-tab="history" onclick="switchTab('history')">📋 History</div>
+  </div>
+  <div class="body" id="tab-content"></div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="screen" id="screen-admin-login">
+  <div class="topbar"><span class="back" onclick="showScreen('screen-welcome')">←</span><h2>Admin Login</h2></div>
+  <div class="body">
+    <div id="admin-login-error" class="error-box"></div>
+    <div class="form-card">
+      <div class="form-group"><label>Username</label><input type="text" id="admin-user" placeholder="admin"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="admin-pass" placeholder="Password"></div>
+      <button class="btn btn-green" onclick="doAdminLogin()">Login as Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="screen" id="screen-admin">
+  <div class="admin-topbar">
+    <div class="atop-row">
+      <div><h2>⚙️ Admin Panel</h2><p>DailyEarn Control Center</p></div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" data-admin-tab="overview" onclick="switchAdminTab('overview')">Overview</div>
+    <div class="tab" data-admin-tab="users" onclick="switchAdminTab('users')">Users</div>
+    <div class="tab" data-admin-tab="deposits" onclick="switchAdminTab('deposits')">Deposits</div>
+    <div class="tab" data-admin-tab="withdrawals" onclick="switchAdminTab('withdrawals')">Withdrawals</div>
+  </div>
+  <div class="body" id="admin-content"></div>
+</div>
+
+</div>
+
+<!-- IMAGE MODAL -->
+<div class="modal-overlay" id="img-modal" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <img id="modal-img" src="" alt="Payment Screenshot">
+    <button class="btn btn-outline" style="margin-top:12px" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'dailyearn_v3';
+
+function loadDB() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || createDB(); } catch(e) { return createDB(); }
+}
+function saveDB(db) { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function createDB() {
+  const db = { users: {}, deposits: [], withdrawals: [], nextId: 1 };
+  saveDB(db); return db;
+}
+
+const TIERS = [
+  { min: 300, max: 499, daily: 30, label: 'Rs. 300 – 499', total: 2700 },
+  { min: 500, max: 999, daily: 60, label: 'Rs. 500 – 999', total: 5400 },
+  { min: 1000, max: 1299, daily: 100, label: 'Rs. 1,000 – 1,299', total: 9000 },
+  { min: 1300, max: 1499, daily: 130, label: 'Rs. 1,300 – 1,499', total: 11700 },
+  { min: 1500, max: 9999999, daily: 150, label: 'Rs. 1,500+', total: 13500 },
+];
+
+function getTier(amount) {
+  return TIERS.find(t => amount >= t.min && amount <= t.max) || null;
+}
+
+let currentUser = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 5000);
+}
+
+// ---- AUTH ----
+function doSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const phone = document.getElementById('signup-phone').value.trim();
+  const pass = document.getElementById('signup-pass').value;
+  const pass2 = document.getElementById('signup-pass2').value;
+  if (!name || !phone || !pass) return showErr('signup-error', 'Please fill all fields.');
+  if (pass !== pass2) return showErr('signup-error', 'Passwords do not match.');
+  if (!/^03\d{9}$/.test(phone)) return showErr('signup-error', 'Enter valid phone: 03XXXXXXXXX');
+  const db = loadDB();
+  if (db.users[phone]) return showErr('signup-error', 'This phone is already registered.');
+  db.users[phone] = {
+    id: 'U' + db.nextId++, name, phone, pass,
+    balance: 0, deposit: 0, depositDate: null,
+    active: false, created: new Date().toISOString(),
+    lastInterest: null, interestDays: 0, tier: null
+  };
+  saveDB(db);
+  alert('✅ Account created successfully!\n\nNow deposit money and wait for admin to activate your account.');
+  showScreen('screen-login');
+}
+
+function doLogin() {
+  const phone = document.getElementById('login-phone').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const db = loadDB();
+  const user = db.users[phone];
+  if (!user || user.pass !== pass) return showErr('login-error', 'Incorrect phone or password.');
+  currentUser = phone;
+  creditDailyInterest();
+  openDashboard();
+}
+
+function doLogout() {
+  currentUser = null;
+  showScreen('screen-welcome');
+}
+
+function doAdminLogin() {
+  const u = document.getElementById('admin-user').value.trim();
+  const p = document.getElementById('admin-pass').value;
+  if (u === 'admin' && p === 'admin123') {
+    showScreen('screen-admin');
+    switchAdminTab('overview');
+  } else {
+    showErr('admin-login-error', 'Wrong username or password.');
+  }
+}
+
+// ---- DAILY INTEREST ----
+function creditDailyInterest() {
+  const db = loadDB();
+  const user = db.users[currentUser];
+  if (!user || !user.active || !user.deposit) return;
+  const tier = getTier(user.deposit);
+  if (!tier) return;
+  const today = new Date().toDateString();
+  if (user.lastInterest === today) return;
+  if ((user.interestDays || 0) >= 90) return;
+  user.balance = (user.balance || 0) + tier.daily;
+  user.interestDays = (user.interestDays || 0) + 1;
+  user.lastInterest = today;
+  saveDB(db);
+}
+
+// ---- DASHBOARD ----
+function openDashboard() {
+  const db = loadDB();
+  const user = db.users[currentUser];
+  document.getElementById('dash-name').textContent = user.name.split(' ')[0] + "'s Account";
+  showScreen('screen-dashboard');
+  switchTab('home');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('#screen-dashboard .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  renderTab(tab);
+}
+
+function renderTab(tab) {
+  const db = loadDB();
+  const user = db.users[currentUser];
+  const el = document.getElementById('tab-content');
+  if (tab === 'home') el.innerHTML = buildHome(user, db);
+  else if (tab === 'deposit') el.innerHTML = buildDeposit(user, db);
+  else if (tab === 'withdraw') el.innerHTML = buildWithdraw(user, db);
+  else if (tab === 'history') el.innerHTML = buildHistory(user, db);
+}
+
+function buildHome(user, db) {
+  const tier = user.active ? getTier(user.deposit) : null;
+  const daysLeft = user.active ? Math.max(0, 90 - (user.interestDays || 0)) : 0;
+  const progress = user.active ? Math.min(100, ((user.interestDays || 0) / 90) * 100) : 0;
+  const statusBadge = user.active
+    ? '<span class="badge badge-active">✅ Active</span>'
+    : '<span class="badge badge-inactive">⏳ Pending Activation</span>';
+
+  let html = `
+  <div class="balance-card">
+    <div class="label">AVAILABLE BALANCE</div>
+    <div class="amount">Rs. ${(user.balance || 0).toLocaleString()}</div>
+    <div class="sub">Account: ${user.phone}</div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="s-label">Total Deposit</div>
+      <div class="s-value">Rs. ${(user.deposit || 0).toLocaleString()}</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">Daily Profit</div>
+      <div class="s-value green">Rs. ${tier ? tier.daily : 0}/day</div>
+    </div>
+  </div>
+  <div class="info-box">
+    <div class="ib-title">📊 Account Status</div>
+    <div class="row"><span class="key">Status</span><span class="val">${statusBadge}</span></div>
+    <div class="row"><span class="key">Profit Days Done</span><span class="val green">${user.interestDays || 0} / 90 days</span></div>
+    <div class="row"><span class="key">Days Remaining</span><span class="val">${daysLeft} days</span></div>
+    <div class="row"><span class="key">Member Since</span><span class="val">${new Date(user.created).toLocaleDateString('en-PK')}</span></div>
+  </div>`;
+
+  if (user.active) {
+    html += `
+    <div class="info-box">
+      <div class="ib-title">📈 Earning Progress (90 Days)</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${progress.toFixed(1)}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#888;margin-top:4px">
+        <span>Day ${user.interestDays || 0}</span><span>${progress.toFixed(0)}% Complete</span><span>Day 90</span>
+      </div>
+      <div class="row" style="margin-top:8px"><span class="key">Today's Profit</span><span class="val green">Rs. ${tier ? tier.daily : 0} ✅</span></div>
+      <div class="row"><span class="key">Total Earned So Far</span><span class="val green">Rs. ${((user.interestDays || 0) * (tier ? tier.daily : 0)).toLocaleString()}</span></div>
+    </div>`;
+  } else {
+    html += `<div class="warning">⚠️ Your account is pending activation. Please deposit money and upload screenshot. Admin will activate your account after verifying payment.</div>`;
+  }
+  return html;
+}
+
+function buildDeposit(user, db) {
+  const pendingDeposit = db.deposits.find(d => d.phone === currentUser && d.status === 'pending');
+  let html = '';
+  if (pendingDeposit) {
+    html += `<div class="notice">⏳ Your deposit request of <strong>Rs. ${pendingDeposit.amount.toLocaleString()}</strong> is under review. Admin will activate your account shortly.</div>`;
+  }
+  if (user.active) {
+    html += `<div class="notice">✅ Your account is already active with Rs. ${user.deposit.toLocaleString()} deposit.</div>`;
+  }
+
+  html += `
+  <div class="info-box">
+    <div class="ib-title">📱 Payment Details</div>
+    <div class="contact-box">
+      <div class="cb-title">EasyPaisa & JazzCash</div>
+      <div class="cb-num">03344890832</div>
+      <div class="cb-label">Send money to this number on either network</div>
+    </div>
+    <p style="font-size:12px;color:#888;margin-top:8px">⚠️ Send exact amount, then upload screenshot below.</p>
+  </div>
+
+  <div class="info-box">
+    <div class="ib-title">💡 Deposit Tiers & Daily Profit</div>
+    ${TIERS.map(t => `
+    <div class="deposit-tier">
+      <div class="tier-left">
+        <div class="tier-amount">${t.label}</div>
+        <div class="tier-days">For 90 days</div>
+      </div>
+      <div class="tier-right" style="text-align:right">
+        <div class="tier-rate">Rs. ${t.daily}/day</div>
+        <div class="tier-total">Total: Rs. ${t.total.toLocaleString()}</div>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <div class="form-card" style="margin:0">
+    <div class="section-title">Submit Deposit Request</div>
+    <div class="form-group">
+      <label>Your Deposit Amount (Min Rs. 300)</label>
+      <input type="number" id="dep-amount" placeholder="e.g. 500" min="300">
+    </div>
+    <div class="form-group">
+      <label>Payment Method Used</label>
+      <select id="dep-method">
+        <option value="easypaisa">EasyPaisa</option>
+        <option value="jazzcash">JazzCash</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Your EasyPaisa/JazzCash Number</label>
+      <input type="tel" id="dep-sender" placeholder="03001234567">
+    </div>
+    <div class="form-group">
+      <label>Transaction ID / Reference</label>
+      <input type="text" id="dep-txnid" placeholder="e.g. TXN123456789">
+    </div>
+    <div class="form-group">
+      <label>Upload Payment Screenshot</label>
+      <div class="file-upload-area" onclick="document.getElementById('dep-screenshot').click()">
+        <div class="upload-icon">📸</div>
+        <div>Tap to upload screenshot</div>
+        <div style="font-size:11px;margin-top:4px;color:#aaa">JPG, PNG supported</div>
+      </div>
+      <input type="file" id="dep-screenshot" accept="image/*" style="display:none" onchange="previewImage('dep-screenshot','dep-preview')">
+      <img id="dep-preview" class="img-preview">
+    </div>
+    <button class="btn btn-green" onclick="submitDeposit()">Submit Deposit Request</button>
+  </div>`;
+  return html;
+}
+
+function buildWithdraw(user, db) {
+  if (!user.active) {
+    return `<div class="warning" style="margin:0">⚠️ Your account must be active to withdraw. Please deposit and wait for admin activation.</div>`;
+  }
+  const tier = getTier(user.deposit);
+  const pendingWD = db.withdrawals.find(w => w.phone === currentUser && w.status === 'pending');
+  let html = '';
+  if (pendingWD) {
+    html += `<div class="notice">⏳ You have a pending withdrawal of <strong>Rs. ${pendingWD.amount}</strong>. Wait for admin to process it.</div>`;
+  }
+  html += `
+  <div class="balance-card" style="margin-bottom:20px">
+    <div class="label">AVAILABLE TO WITHDRAW</div>
+    <div class="amount">Rs. ${(user.balance || 0).toLocaleString()}</div>
+    <div class="sub">Daily profit: Rs. ${tier ? tier.daily : 0}/day</div>
+  </div>
+  <div class="form-card" style="margin:0">
+    <div class="section-title">Request Withdrawal</div>
+    <div class="form-group">
+      <label>Withdrawal Amount</label>
+      <input type="number" id="wd-amount" placeholder="Enter amount" min="1" max="${user.balance || 0}">
+    </div>
+    <div class="form-group">
+      <label>Send To (Network)</label>
+      <select id="wd-method">
+        <option value="easypaisa">EasyPaisa</option>
+        <option value="jazzcash">JazzCash</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Your Account Number</label>
+      <input type="tel" id="wd-number" placeholder="03001234567">
+    </div>
+    <div class="form-group">
+      <label>Account Holder Name</label>
+      <input type="text" id="wd-name" placeholder="Name on account">
+    </div>
+    <button class="btn btn-green" onclick="submitWithdrawal()">Request Withdrawal</button>
+  </div>`;
+  return html;
+}
+
+function buildHistory(user, db) {
+  const myDeposits = db.deposits.filter(d => d.phone === currentUser);
+  const myWDs = db.withdrawals.filter(w => w.phone === currentUser);
+  const allTxns = [
+    ...myDeposits.map(d => ({ ...d, type: 'Deposit', dateSort: d.date })),
+    ...myWDs.map(w => ({ ...w, type: 'Withdrawal', dateSort: w.date })),
+  ].sort((a, b) => new Date(b.dateSort) - new Date(a.dateSort));
+
+  if (allTxns.length === 0) {
+    return `<div class="empty-state"><div class="ei">📋</div><p>No transactions yet.<br>Make your first deposit to start!</p></div>`;
+  }
+
+  const statusBadge = s => {
+    if (s === 'pending') return '<span class="badge badge-pending">Pending</span>';
+    if (s === 'approved' || s === 'success') return '<span class="badge badge-success">Approved</span>';
+    if (s === 'rejected') return '<span class="badge badge-rejected">Rejected</span>';
+    return `<span class="badge badge-inactive">${s}</span>`;
+  };
+
+  let html = `<div class="info-box"><div class="ib-title">📋 Transaction History</div>`;
+  allTxns.forEach(t => {
+    const isDebit = t.type === 'Withdrawal';
+    html += `<div class="txn-item">
+      <div class="txn-left">
+        <div class="txn-type">${t.type === 'Deposit' ? '💳' : '💸'} ${t.type}</div>
+        <div class="txn-date">${new Date(t.date).toLocaleDateString('en-PK')} • ${t.method || ''}</div>
+        <div style="margin-top:4px">${statusBadge(t.status)}</div>
+      </div>
+      <div class="txn-right">
+        <div class="txn-amount ${isDebit ? 'debit' : 'credit'}">${isDebit ? '-' : '+'}Rs. ${(t.amount || 0).toLocaleString()}</div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Daily interest summary
+  html += `<div class="info-box"><div class="ib-title">📈 Daily Interest Summary</div>
+    <div class="row"><span class="key">Total Interest Days</span><span class="val green">${user.interestDays || 0}</span></div>
+    <div class="row"><span class="key">Total Interest Earned</span><span class="val green">Rs. ${((user.interestDays || 0) * (getTier(user.deposit) ? getTier(user.deposit).daily : 0)).toLocaleString()}</span></div>
+    <div class="row"><span class="key">Days Remaining</span><span class="val">${Math.max(0, 90 - (user.interestDays || 0))}</span></div>
+  </div>`;
+  return html;
+}
+
+// ---- SUBMIT ACTIONS ----
+function previewImage(inputId, previewId) {
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function submitDeposit() {
+  const amount = parseInt(document.getElementById('dep-amount').value);
+  const method = document.getElementById('dep-method').value;
+  const sender = document.getElementById('dep-sender').value.trim();
+  const txnid = document.getElementById('dep-txnid').value.trim();
+  const screenshotInput = document.getElementById('dep-screenshot');
+  if (!amount || amount < 300) return alert('Minimum deposit is Rs. 300');
+  if (!sender) return alert('Please enter your payment number');
+  if (!txnid) return alert('Please enter Transaction ID');
+  if (!screenshotInput.files || !screenshotInput.files[0]) return alert('Please upload payment screenshot');
+  const reader = new FileReader();
+  reader.onload = e => {
+    const db = loadDB();
+    db.deposits.push({
+      id: 'D' + db.nextId++, phone: currentUser,
+      name: db.users[currentUser].name,
+      amount, method, sender, txnid,
+      screenshot: e.target.result,
+      status: 'pending', date: new Date().toISOString()
+    });
+    saveDB(db);
+    alert('✅ Deposit request submitted!\n\nAdmin will verify your payment and activate your account.');
+    switchTab('home');
+  };
+  reader.readAsDataURL(screenshotInput.files[0]);
+}
+
+function submitWithdrawal() {
+  const amount = parseFloat(document.getElementById('wd-amount').value);
+  const method = document.getElementById('wd-method').value;
+  const number = document.getElementById('wd-number').value.trim();
+  const name = document.getElementById('wd-name').value.trim();
+  const db = loadDB();
+  const user = db.users[currentUser];
+  if (!amount || amount <= 0) return alert('Enter a valid amount');
+  if (amount > user.balance) return alert('Insufficient balance');
+  if (!number) return alert('Enter your account number');
+  if (!name) return alert('Enter account holder name');
+  const pending = db.withdrawals.find(w => w.phone === currentUser && w.status === 'pending');
+  if (pending) return alert('You already have a pending withdrawal request. Please wait.');
+  db.withdrawals.push({
+    id: 'W' + db.nextId++, phone: currentUser,
+    name: user.name, amount, method, number, accName: name,
+    status: 'pending', date: new Date().toISOString()
+  });
+  user.balance -= amount;
+  saveDB(db);
+  alert('✅ Withdrawal request submitted!\n\nAdmin will process and send you the money shortly.');
+  switchTab('history');
+}
+
+// ---- ADMIN ----
+function switchAdminTab(tab) {
+  document.querySelectorAll('#screen-admin .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.adminTab === tab);
+  });
+  renderAdminTab(tab);
+}
+
+function renderAdminTab(tab) {
+  const db = loadDB();
+  const el = document.getElementById('admin-content');
+  if (tab === 'overview') el.innerHTML = buildAdminOverview(db);
+  else if (tab === 'users') el.innerHTML = buildAdminUsers(db);
+  else if (tab === 'deposits') el.innerHTML = buildAdminDeposits(db);
+  else if (tab === 'withdrawals') el.innerHTML = buildAdminWithdrawals(db);
+}
+
+function buildAdminOverview(db) {
+  const users = Object.values(db.users);
+  const totalUsers = users.length;
+  const activeUsers = users.filter(u => u.active).length;
+  const pendingDeposits = db.deposits.filter(d => d.status === 'pending').length;
+  const pendingWDs = db.withdrawals.filter(w => w.status === 'pending').length;
+  const totalDeposited = db.deposits.filter(d => d.status === 'approved').reduce((s, d) => s + d.amount, 0);
+  const totalPaidOut = db.withdrawals.filter(w => w.status === 'success').reduce((s, w) => s + w.amount, 0);
+  return `
+  <div class="admin-stats">
+    <div class="admin-stat"><div class="as-label">Total Users</div><div class="as-value">${totalUsers}</div></div>
+    <div class="admin-stat"><div class="as-label">Active Users</div><div class="as-value" style="color:#1a6b3c">${activeUsers}</div></div>
+    <div class="admin-stat"><div class="as-label">Pending Deposits</div><div class="as-value" style="color:#856404">${pendingDeposits}</div></div>
+    <div class="admin-stat"><div class="as-label">Pending Withdrawals</div><div class="as-value" style="color:#c0392b">${pendingWDs}</div></div>
+  </div>
+  <div class="info-box">
+    <div class="ib-title">💰 Financial Summary</div>
+    <div class="row"><span class="key">Total Deposits Received</span><span class="val green">Rs. ${totalDeposited.toLocaleString()}</span></div>
+    <div class="row"><span class="key">Total Paid Out</span><span class="val" style="color:#c0392b">Rs. ${totalPaidOut.toLocaleString()}</span></div>
+    <div class="row"><span class="key">Pending Withdrawal Requests</span><span class="val" style="color:#856404">${pendingWDs}</span></div>
+  </div>
+  <div class="notice">💡 Quick Actions:<br>• Go to <strong>Deposits</strong> tab to verify payments and activate accounts<br>• Go to <strong>Withdrawals</strong> tab to process withdrawal requests<br>• Go to <strong>Users</strong> tab to manage accounts</div>`;
+}
+
+function buildAdminUsers(db) {
+  const users = Object.values(db.users);
+  if (users.length === 0) return `<div class="empty-state"><div class="ei">👥</div><p>No users registered yet.</p></div>`;
+  return users.map(u => {
+    const tier = u.deposit ? getTier(u.deposit) : null;
+    return `<div class="user-card">
+      <div class="uc-top">
+        <div><div class="uc-name">${u.name}</div><div class="uc-phone">📞 ${u.phone}</div></div>
+        ${u.active ? '<span class="badge badge-active">Active</span>' : '<span class="badge badge-inactive">Inactive</span>'}
+      </div>
+      <div style="font-size:12px;color:#666;line-height:1.8">
+        Deposit: <strong>Rs. ${(u.deposit || 0).toLocaleString()}</strong> &nbsp;|&nbsp;
+        Balance: <strong style="color:#1a6b3c">Rs. ${(u.balance || 0).toLocaleString()}</strong><br>
+        Daily Profit: <strong>${tier ? 'Rs. ' + tier.daily : 'N/A'}</strong> &nbsp;|&nbsp;
+        Days Done: <strong>${u.interestDays || 0}/90</strong>
+      </div>
+      <div class="uc-actions">
+        ${!u.active
+          ? `<button style="background:#1a6b3c;color:#fff;border-color:#1a6b3c" onclick="adminActivateUser('${u.phone}')">✅ Activate</button>`
+          : `<button style="background:#f5f5f5;color:#666;border-color:#ddd" onclick="adminDeactivateUser('${u.phone}')">⏸ Deactivate</button>`}
+        <button style="background:#fff;color:#c0392b;border-color:#c0392b" onclick="adminDeleteUser('${u.phone}')">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildAdminDeposits(db) {
+  const deposits = [...db.deposits].sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (deposits.length === 0) return `<div class="empty-state"><div class="ei">💳</div><p>No deposit requests yet.</p></div>`;
+  const statusBadge = s => {
+    if (s === 'pending') return '<span class="badge badge-pending">Pending</span>';
+    if (s === 'approved') return '<span class="badge badge-success">Approved</span>';
+    return '<span class="badge badge-rejected">Rejected</span>';
+  };
+  return deposits.map(d => `
+    <div class="req-card">
+      <div class="req-top">
+        <div><div class="req-user">${d.name}</div><div class="req-phone">📞 ${d.phone}</div></div>
+        <div class="req-amount">Rs. ${(d.amount || 0).toLocaleString()}</div>
+      </div>
+      <div class="req-info">
+        Method: <strong>${d.method === 'easypaisa' ? 'EasyPaisa' : 'JazzCash'}</strong> &nbsp;|&nbsp; From: <strong>${d.sender}</strong><br>
+        TXN ID: <strong>${d.txnid}</strong><br>
+        Date: ${new Date(d.date).toLocaleString('en-PK')} &nbsp;|&nbsp; ${statusBadge(d.status)}
+      </div>
+      ${d.screenshot ? `<img class="screenshot-thumb" src="${d.screenshot}" alt="Screenshot" onclick="openModal('${d.id}','deposit')">` : ''}
+      ${d.status === 'pending' ? `
+      <div class="req-actions">
+        <button class="approve-btn" onclick="adminApproveDeposit('${d.id}')">✅ Approve & Activate</button>
+        <button class="reject-btn" onclick="adminRejectDeposit('${d.id}')">❌ Reject</button>
+      </div>` : ''}
+    </div>`).join('');
+}
+
+function buildAdminWithdrawals(db) {
+  const wds = [...db.withdrawals].sort((a, b) => new Date(b.date) - new Date(a.date));
+  if (wds.length === 0) return `<div class="empty-state"><div class="ei">💸</div><p>No withdrawal requests yet.</p></div>`;
+  const statusBadge = s => {
+    if (s === 'pending') return '<span class="badge badge-pending">Pending</span>';
+    if (s === 'success') return '<span class="badge badge-success">Sent ✅</span>';
+    return '<span class="badge badge-rejected">Rejected</span>';
+  };
+  return wds.map(w => `
+    <div class="req-card">
+      <div class="req-top">
+        <div><div class="req-user">${w.name}</div><div class="req-phone">📞 ${w.phone}</div></div>
+        <div class="req-amount">Rs. ${(w.amount || 0).toLocaleString()}</div>
+      </div>
+      <div class="req-info">
+        Send to: <strong>${w.method === 'easypaisa' ? 'EasyPaisa' : 'JazzCash'}</strong><br>
+        Account: <strong>${w.number}</strong> (${w.accName})<br>
+        Date: ${new Date(w.date).toLocaleString('en-PK')} &nbsp;|&nbsp; ${statusBadge(w.status)}
+      </div>
+      ${w.status === 'pending' ? `
+      <div class="req-actions">
+        <button class="approve-btn" onclick="adminMarkWDSuccess('${w.id}')">✅ Mark as Sent</button>
+        <button class="reject-btn" onclick="adminRejectWD('${w.id}')">❌ Reject & Refund</button>
+      </div>` : ''}
+    </div>`).join('');
+}
+
+// ---- ADMIN ACTIONS ----
+function adminActivateUser(phone) {
+  if (!confirm(`Activate account for ${phone}?`)) return;
+  const db = loadDB();
+  const user = db.users[phone];
+  if (!user) return;
+  // Find approved deposit or latest pending deposit
+  const dep = db.deposits.filter(d => d.phone === phone && (d.status === 'approved' || d.status === 'pending')).sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+  if (dep) { user.deposit = dep.amount; dep.status = 'approved'; }
+  user.active = true;
+  user.depositDate = new Date().toISOString();
+  saveDB(db);
+  alert('✅ User activated successfully!');
+  renderAdminTab('users');
+}
+
+function adminDeactivateUser(phone) {
+  if (!confirm(`Deactivate account for ${phone}?`)) return;
+  const db = loadDB();
+  db.users[phone].active = false;
+  saveDB(db);
+  renderAdminTab('users');
+}
+
+function adminDeleteUser(phone) {
+  if (!confirm(`Delete user ${phone}? This cannot be undone!`)) return;
+  const db = loadDB();
+  delete db.users[phone];
+  db.deposits = db.deposits.filter(d => d.phone !== phone);
+  db.withdrawals = db.withdrawals.filter(w => w.phone !== phone);
+  saveDB(db);
+  renderAdminTab('users');
+}
+
+function adminApproveDeposit(id) {
+  const db = loadDB();
+  const dep = db.deposits.find(d => d.id === id);
+  if (!dep) return;
+  dep.status = 'approved';
+  const user = db.users[dep.phone];
+  if (user) {
+    user.deposit = dep.amount;
+    user.active = true;
+    user.depositDate = new Date().toISOString();
+  }
+  saveDB(db);
+  alert('✅ Deposit approved and user account activated!');
+  renderAdminTab('deposits');
+}
+
+function adminRejectDeposit(id) {
+  if (!confirm('Reject this deposit?')) return;
+  const db = loadDB();
+  const dep = db.deposits.find(d => d.id === id);
+  if (dep) dep.status = 'rejected';
+  saveDB(db);
+  renderAdminTab('deposits');
+}
+
+function adminMarkWDSuccess(id) {
+  const db = loadDB();
+  const wd = db.withdrawals.find(w => w.id === id);
+  if (wd) wd.status = 'success';
+  saveDB(db);
+  alert('✅ Withdrawal marked as sent!');
+  renderAdminTab('withdrawals');
+}
+
+function adminRejectWD(id) {
+  if (!confirm('Reject and refund this withdrawal?')) return;
+  const db = loadDB();
+  const wd = db.withdrawals.find(w => w.id === id);
+  if (wd) {
+    wd.status = 'rejected';
+    const user = db.users[wd.phone];
+    if (user) user.balance = (user.balance || 0) + wd.amount;
+  }
+  saveDB(db);
+  alert('Withdrawal rejected and amount refunded to user balance.');
+  renderAdminTab('withdrawals');
+}
+
+// ---- SCREENSHOT MODAL ----
+let modalScreenshots = {};
+function openModal(id, type) {
+  const db = loadDB();
+  let src = '';
+  if (type === 'deposit') {
+    const dep = db.deposits.find(d => d.id === id);
+    if (dep) src = dep.screenshot;
+  }
+  document.getElementById('modal-img').src = src;
+  document.getElementById('img-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('img-modal').classList.remove('open');
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const s = document.querySelector('.screen.active').id;
+    if (s === 'screen-login') doLogin();
+    else if (s === 'screen-signup') doSignup();
+    else if (s === 'screen-admin-login') doAdminLogin();
+  }
+});
+</script>
+</html>
